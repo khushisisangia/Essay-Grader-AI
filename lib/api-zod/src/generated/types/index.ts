@@ -6,4 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./classInsight";
+export * from "./classInsightRequest";
+export * from "./classInsightRequestConceptScores";
+export * from "./defaultRubricResponse";
+export * from "./demoAssignment";
+export * from "./errorResponse";
+export * from "./essayInput";
+export * from "./gradedEssay";
+export * from "./gradedEssayStatus";
+export * from "./gradeEssayRequest";
+export * from "./gradingResult";
+export * from "./gradingResultConceptScores";
 export * from "./healthStatus";
+export * from "./lineFeedback";
+export * from "./lineFeedbackSeverity";

@@ -14,3 +14,97 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get default CBSE rubric
+ */
+export const GetDefaultRubricResponse = zod.object({
+  rubric: zod.string(),
+});
+
+/**
+ * @summary Get demo assignment with sample essays and pre-graded results
+ */
+export const GetDemoAssignmentResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  classSection: zod.string(),
+  maxMarks: zod.number(),
+  rubric: zod.string(),
+  createdAt: zod.string(),
+  status: zod.string(),
+  essays: zod.array(
+    zod.object({
+      studentId: zod.string(),
+      studentName: zod.string(),
+      fileName: zod.string(),
+      text: zod.string(),
+      status: zod.enum(["pending", "grading", "graded", "failed", "reviewed"]),
+      result: zod
+        .object({
+          score: zod.number(),
+          overall_comment: zod.string(),
+          line_feedback: zod.array(
+            zod.object({
+              quote: zod.string(),
+              feedback: zod.string(),
+              rubric_criterion: zod.string(),
+              severity: zod.enum(["strength", "improvement", "critical"]),
+            }),
+          ),
+          what_good_looks_like: zod.string(),
+          concept_scores: zod.record(zod.string(), zod.number()),
+        })
+        .optional(),
+      overrideScore: zod.number().optional(),
+      overrideNotes: zod.string().optional(),
+      reviewed: zod.boolean(),
+    }),
+  ),
+  classInsight: zod.object({
+    top_insight: zod.string(),
+    reteach_topics: zod.array(zod.string()),
+    praise_topics: zod.array(zod.string()),
+  }),
+});
+
+/**
+ * @summary Grade a single essay with AI
+ */
+export const GradeEssayBody = zod.object({
+  studentName: zod.string(),
+  essayText: zod.string(),
+  rubric: zod.string().optional(),
+  maxMarks: zod.number(),
+});
+
+export const GradeEssayResponse = zod.object({
+  score: zod.number(),
+  overall_comment: zod.string(),
+  line_feedback: zod.array(
+    zod.object({
+      quote: zod.string(),
+      feedback: zod.string(),
+      rubric_criterion: zod.string(),
+      severity: zod.enum(["strength", "improvement", "critical"]),
+    }),
+  ),
+  what_good_looks_like: zod.string(),
+  concept_scores: zod.record(zod.string(), zod.number()),
+});
+
+/**
+ * @summary Generate class-level insight from concept scores
+ */
+export const GenerateClassInsightsBody = zod.object({
+  conceptScores: zod.record(
+    zod.string(),
+    zod.record(zod.string(), zod.number()),
+  ),
+});
+
+export const GenerateClassInsightsResponse = zod.object({
+  top_insight: zod.string(),
+  reteach_topics: zod.array(zod.string()),
+  praise_topics: zod.array(zod.string()),
+});

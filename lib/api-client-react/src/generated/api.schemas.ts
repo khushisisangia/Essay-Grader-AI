@@ -8,3 +8,100 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface DefaultRubricResponse {
+  rubric: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface EssayInput {
+  studentId: string;
+  studentName: string;
+  fileName: string;
+  text: string;
+}
+
+export interface GradeEssayRequest {
+  studentName: string;
+  essayText: string;
+  rubric?: string;
+  maxMarks: number;
+}
+
+export type LineFeedbackSeverity =
+  (typeof LineFeedbackSeverity)[keyof typeof LineFeedbackSeverity];
+
+export const LineFeedbackSeverity = {
+  strength: "strength",
+  improvement: "improvement",
+  critical: "critical",
+} as const;
+
+export interface LineFeedback {
+  quote: string;
+  feedback: string;
+  rubric_criterion: string;
+  severity: LineFeedbackSeverity;
+}
+
+export type GradingResultConceptScores = { [key: string]: number };
+
+export interface GradingResult {
+  score: number;
+  overall_comment: string;
+  line_feedback: LineFeedback[];
+  what_good_looks_like: string;
+  concept_scores: GradingResultConceptScores;
+}
+
+export type GradedEssayStatus =
+  (typeof GradedEssayStatus)[keyof typeof GradedEssayStatus];
+
+export const GradedEssayStatus = {
+  pending: "pending",
+  grading: "grading",
+  graded: "graded",
+  failed: "failed",
+  reviewed: "reviewed",
+} as const;
+
+export interface GradedEssay {
+  studentId: string;
+  studentName: string;
+  fileName: string;
+  text: string;
+  status: GradedEssayStatus;
+  result?: GradingResult;
+  overrideScore?: number;
+  overrideNotes?: string;
+  reviewed: boolean;
+}
+
+export type ClassInsightRequestConceptScores = {
+  [key: string]: { [key: string]: number };
+};
+
+export interface ClassInsightRequest {
+  conceptScores: ClassInsightRequestConceptScores;
+}
+
+export interface ClassInsight {
+  top_insight: string;
+  reteach_topics: string[];
+  praise_topics: string[];
+}
+
+export interface DemoAssignment {
+  id: string;
+  name: string;
+  classSection: string;
+  maxMarks: number;
+  rubric: string;
+  createdAt: string;
+  status: string;
+  essays: GradedEssay[];
+  classInsight: ClassInsight;
+}

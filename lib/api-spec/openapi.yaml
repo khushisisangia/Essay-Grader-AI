@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: essayai
+    description: EssayAI grading operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /essayai/default-rubric:
+    get:
+      operationId: getDefaultRubric
+      tags: [essayai]
+      summary: Get default CBSE rubric
+      responses:
+        "200":
+          description: Default rubric text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DefaultRubricResponse"
+  /essayai/demo-assignment:
+    get:
+      operationId: getDemoAssignment
+      tags: [essayai]
+      summary: Get demo assignment with sample essays and pre-graded results
+      responses:
+        "200":
+          description: Demo assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoAssignment"
+  /essayai/grade-essay:
+    post:
+      operationId: gradeEssay
+      tags: [essayai]
+      summary: Grade a single essay with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeEssayRequest"
+      responses:
+        "200":
+          description: Graded essay result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GradingResult"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /essayai/class-insights:
+    post:
+      operationId: generateClassInsights
+      tags: [essayai]
+      summary: Generate class-level insight from concept scores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassInsightRequest"
+      responses:
+        "200":
+          description: Class insight summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassInsight"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +107,178 @@ components:
           type: string
       required:
         - status
-
+    DefaultRubricResponse:
+      type: object
+      properties:
+        rubric:
+          type: string
+      required:
+        - rubric
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    EssayInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        studentName:
+          type: string
+        fileName:
+          type: string
+        text:
+          type: string
+      required:
+        - studentId
+        - studentName
+        - fileName
+        - text
+    GradeEssayRequest:
+      type: object
+      properties:
+        studentName:
+          type: string
+        essayText:
+          type: string
+        rubric:
+          type: string
+        maxMarks:
+          type: number
+      required:
+        - studentName
+        - essayText
+        - maxMarks
+    LineFeedback:
+      type: object
+      properties:
+        quote:
+          type: string
+        feedback:
+          type: string
+        rubric_criterion:
+          type: string
+        severity:
+          type: string
+          enum: [strength, improvement, critical]
+      required:
+        - quote
+        - feedback
+        - rubric_criterion
+        - severity
+    GradingResult:
+      type: object
+      properties:
+        score:
+          type: number
+        overall_comment:
+          type: string
+        line_feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineFeedback"
+        what_good_looks_like:
+          type: string
+        concept_scores:
+          type: object
+          additionalProperties:
+            type: number
+      required:
+        - score
+        - overall_comment
+        - line_feedback
+        - what_good_looks_like
+        - concept_scores
+    GradedEssay:
+      type: object
+      properties:
+        studentId:
+          type: string
+        studentName:
+          type: string
+        fileName:
+          type: string
+        text:
+          type: string
+        status:
+          type: string
+          enum: [pending, grading, graded, failed, reviewed]
+        result:
+          $ref: "#/components/schemas/GradingResult"
+        overrideScore:
+          type: number
+        overrideNotes:
+          type: string
+        reviewed:
+          type: boolean
+      required:
+        - studentId
+        - studentName
+        - fileName
+        - text
+        - status
+        - reviewed
+    ClassInsightRequest:
+      type: object
+      properties:
+        conceptScores:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: number
+      required:
+        - conceptScores
+    ClassInsight:
+      type: object
+      properties:
+        top_insight:
+          type: string
+        reteach_topics:
+          type: array
+          items:
+            type: string
+        praise_topics:
+          type: array
+          items:
+            type: string
+      required:
+        - top_insight
+        - reteach_topics
+        - praise_topics
+    DemoAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        classSection:
+          type: string
+        maxMarks:
+          type: number
+        rubric:
+          type: string
+        createdAt:
+          type: string
+        status:
+          type: string
+        essays:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradedEssay"
+        classInsight:
+          $ref: "#/components/schemas/ClassInsight"
+      required:
+        - id
+        - name
+        - classSection
+        - maxMarks
+        - rubric
+        - createdAt
+        - status
+        - essays
+        - classInsight

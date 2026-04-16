@@ -5,18 +5,30 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ClassInsight,
+  ClassInsightRequest,
+  DefaultRubricResponse,
+  DemoAssignment,
+  ErrorResponse,
+  GradeEssayRequest,
+  GradingResult,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +111,325 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get default CBSE rubric
+ */
+export const getGetDefaultRubricUrl = () => {
+  return `/api/essayai/default-rubric`;
+};
+
+export const getDefaultRubric = async (
+  options?: RequestInit,
+): Promise<DefaultRubricResponse> => {
+  return customFetch<DefaultRubricResponse>(getGetDefaultRubricUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDefaultRubricQueryKey = () => {
+  return [`/api/essayai/default-rubric`] as const;
+};
+
+export const getGetDefaultRubricQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDefaultRubric>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDefaultRubric>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDefaultRubricQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDefaultRubric>>
+  > = ({ signal }) => getDefaultRubric({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDefaultRubric>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDefaultRubricQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDefaultRubric>>
+>;
+export type GetDefaultRubricQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get default CBSE rubric
+ */
+
+export function useGetDefaultRubric<
+  TData = Awaited<ReturnType<typeof getDefaultRubric>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDefaultRubric>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDefaultRubricQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get demo assignment with sample essays and pre-graded results
+ */
+export const getGetDemoAssignmentUrl = () => {
+  return `/api/essayai/demo-assignment`;
+};
+
+export const getDemoAssignment = async (
+  options?: RequestInit,
+): Promise<DemoAssignment> => {
+  return customFetch<DemoAssignment>(getGetDemoAssignmentUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDemoAssignmentQueryKey = () => {
+  return [`/api/essayai/demo-assignment`] as const;
+};
+
+export const getGetDemoAssignmentQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDemoAssignment>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDemoAssignment>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDemoAssignmentQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDemoAssignment>>
+  > = ({ signal }) => getDemoAssignment({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDemoAssignment>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDemoAssignmentQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDemoAssignment>>
+>;
+export type GetDemoAssignmentQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get demo assignment with sample essays and pre-graded results
+ */
+
+export function useGetDemoAssignment<
+  TData = Awaited<ReturnType<typeof getDemoAssignment>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDemoAssignment>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDemoAssignmentQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Grade a single essay with AI
+ */
+export const getGradeEssayUrl = () => {
+  return `/api/essayai/grade-essay`;
+};
+
+export const gradeEssay = async (
+  gradeEssayRequest: GradeEssayRequest,
+  options?: RequestInit,
+): Promise<GradingResult> => {
+  return customFetch<GradingResult>(getGradeEssayUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(gradeEssayRequest),
+  });
+};
+
+export const getGradeEssayMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof gradeEssay>>,
+    TError,
+    { data: BodyType<GradeEssayRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof gradeEssay>>,
+  TError,
+  { data: BodyType<GradeEssayRequest> },
+  TContext
+> => {
+  const mutationKey = ["gradeEssay"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof gradeEssay>>,
+    { data: BodyType<GradeEssayRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return gradeEssay(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GradeEssayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof gradeEssay>>
+>;
+export type GradeEssayMutationBody = BodyType<GradeEssayRequest>;
+export type GradeEssayMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Grade a single essay with AI
+ */
+export const useGradeEssay = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof gradeEssay>>,
+    TError,
+    { data: BodyType<GradeEssayRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof gradeEssay>>,
+  TError,
+  { data: BodyType<GradeEssayRequest> },
+  TContext
+> => {
+  return useMutation(getGradeEssayMutationOptions(options));
+};
+
+/**
+ * @summary Generate class-level insight from concept scores
+ */
+export const getGenerateClassInsightsUrl = () => {
+  return `/api/essayai/class-insights`;
+};
+
+export const generateClassInsights = async (
+  classInsightRequest: ClassInsightRequest,
+  options?: RequestInit,
+): Promise<ClassInsight> => {
+  return customFetch<ClassInsight>(getGenerateClassInsightsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(classInsightRequest),
+  });
+};
+
+export const getGenerateClassInsightsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateClassInsights>>,
+    TError,
+    { data: BodyType<ClassInsightRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateClassInsights>>,
+  TError,
+  { data: BodyType<ClassInsightRequest> },
+  TContext
+> => {
+  const mutationKey = ["generateClassInsights"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateClassInsights>>,
+    { data: BodyType<ClassInsightRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateClassInsights(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateClassInsightsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateClassInsights>>
+>;
+export type GenerateClassInsightsMutationBody = BodyType<ClassInsightRequest>;
+export type GenerateClassInsightsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Generate class-level insight from concept scores
+ */
+export const useGenerateClassInsights = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateClassInsights>>,
+    TError,
+    { data: BodyType<ClassInsightRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateClassInsights>>,
+  TError,
+  { data: BodyType<ClassInsightRequest> },
+  TContext
+> => {
+  return useMutation(getGenerateClassInsightsMutationOptions(options));
+};
